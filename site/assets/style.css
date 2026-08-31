@@ -1,0 +1,470 @@
+/* NABA — vieta, kur sākos es
+   Hand-written, no framework, no build step, no source map. */
+
+:root {
+  --bg:        #fbf8f4;
+  --bg-alt:    #f2ece3;
+  --bg-deep:   #efe7db;
+  --ink:       #2b2724;
+  --ink-soft:  #574e46;
+  --accent:    #7a4527;
+  --accent-ink:#fbf8f4;
+  --rule:      #ddd1c0;
+  --measure:   38rem;
+
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  text-underline-offset: 0.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---- structure ---- */
+
+.wrap {
+  width: 100%;
+  max-width: 60rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+section {
+  padding-block: clamp(3rem, 8vw, 5.5rem);
+  /* keep anchor targets clear of the sticky header */
+  scroll-margin-top: 4.25rem;
+}
+section.alt { background: var(--bg-alt); }
+
+/* .prose caps the reading measure. When it sits directly on .wrap the
+   container must keep its own width, or the whole column would re-centre at
+   the measure and fall out of alignment with the rest of the page. */
+.prose { max-width: var(--measure); }
+.wrap.prose { max-width: 60rem; }
+.wrap.prose > * { max-width: var(--measure); }
+.prose > * + * { margin-top: 1.1em; }
+
+/* ---- typography ---- */
+
+h1, h2, h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+h1 { font-size: clamp(2.4rem, 7vw, 4rem); }
+h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin-bottom: 0.6em; }
+h3 { font-size: clamp(1.25rem, 2.6vw, 1.6rem); }
+
+p { margin: 0; }
+
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 1rem;
+}
+
+.lede {
+  font-size: clamp(1.125rem, 2.2vw, 1.375rem);
+  color: var(--ink-soft);
+  max-width: 34rem;
+  margin: 1.25rem 0 0;
+}
+
+.lead-para {
+  font-family: var(--serif);
+  font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+  line-height: 1.4;
+}
+
+a { color: var(--accent); text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---- skip link ---- */
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 0.75rem 1.25rem;
+  z-index: 20;
+  text-decoration: none;
+}
+.skip:focus { left: 0; }
+
+/* ---- header ---- */
+
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+}
+
+.head-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  padding-block: 0.85rem;
+}
+
+.brand {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.site-head nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+
+.site-head nav a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding-block: 0.15rem;
+  border-bottom: 1px solid transparent;
+}
+.site-head nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ---- hero ---- */
+
+.hero {
+  padding-block: clamp(3.5rem, 11vw, 7rem);
+  border-bottom: 1px solid var(--rule);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+/* Every item carries its own leading mark. A separator drawn only between
+   items strands a dot at the start of each wrapped line. */
+.facts li {
+  position: relative;
+  padding-left: 0.85rem;
+}
+.facts li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 3px;
+  height: 3px;
+  background: var(--accent);
+}
+
+.facts-note {
+  margin-top: 0.6rem;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+/* ---- buttons ---- */
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.25rem;
+  margin-top: 2.25rem;
+}
+
+.btn {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  padding: 0.85rem 1.75rem;
+  border-radius: 3px;
+  text-decoration: none;
+}
+.btn:hover { background: var(--ink); }
+
+.cta-note { font-size: 0.9375rem; color: var(--ink-soft); }
+
+/* ---- lists ---- */
+
+.checks {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  max-width: var(--measure);
+}
+.checks li {
+  position: relative;
+  padding-left: 1.4rem;
+  margin-top: 0.6rem;
+}
+.checks li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 0.5rem;
+  height: 1px;
+  background: var(--accent);
+}
+
+blockquote {
+  margin: 2.5rem 0 0;
+  padding-left: 1.5rem;
+  border-left: 2px solid var(--accent);
+  font-family: var(--serif);
+  font-size: clamp(1.125rem, 2.3vw, 1.375rem);
+  line-height: 1.45;
+}
+blockquote p + p { margin-top: 0.7em; }
+
+/* ---- programme path ---- */
+
+.path {
+  list-style: none;
+  margin: 3rem 0 0;
+  padding: 0;
+  counter-reset: none;
+}
+
+.path > li {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 0 1.25rem;
+  padding-bottom: 2.75rem;
+  position: relative;
+}
+
+.path > li::before {
+  content: "";
+  position: absolute;
+  left: 1.15rem;
+  top: 2.6rem;
+  bottom: 0;
+  width: 1px;
+  background: var(--rule);
+}
+.path > li:last-child { padding-bottom: 0; }
+.path > li:last-child::before { display: none; }
+
+.step-no {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  color: var(--accent);
+  line-height: 1;
+  padding-top: 0.15rem;
+}
+
+.step-body { max-width: var(--measure); padding-bottom: 0.5rem; }
+.step-body > * + * { margin-top: 0.75rem; }
+
+.step-body h3 { text-transform: uppercase; letter-spacing: 0.06em; font-size: clamp(1.15rem, 2.4vw, 1.4rem); }
+
+.step-q {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.125rem;
+  color: var(--ink);
+}
+
+.step-sub {
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+}
+
+.list-intro { color: var(--ink-soft); font-size: 0.9375rem; margin-top: 1.25rem; }
+
+.step-body ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  list-style: none;
+}
+.step-body ul li { position: relative; margin-top: 0.4rem; }
+.step-body ul li::before {
+  content: "·";
+  position: absolute;
+  left: -1.1rem;
+  color: var(--accent);
+}
+
+.chain {
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  color: var(--accent);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding-block: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+/* ---- definition lists ---- */
+
+.agenda, .takeaways {
+  margin: 2rem 0 0;
+  max-width: var(--measure);
+}
+
+.agenda dt, .takeaways dt {
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+.agenda dd, .takeaways dd {
+  margin: 0.25rem 0 1rem;
+  color: var(--ink-soft);
+}
+
+.agenda .dur {
+  display: inline-block;
+  min-width: 5rem;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.takeaways dt { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.9375rem; font-family: var(--sans); font-weight: 600; }
+.takeaways dd { font-family: var(--serif); font-size: 1.125rem; color: var(--ink); }
+
+.closing-line {
+  margin-top: 2.5rem;
+  font-family: var(--serif);
+  font-size: clamp(1.125rem, 2.3vw, 1.375rem);
+  line-height: 1.45;
+  max-width: var(--measure);
+}
+
+/* ---- disclaimer ---- */
+
+.notice { background: var(--bg-deep); border-block: 1px solid var(--rule); }
+.notice h2 { color: var(--accent); }
+.notice .soft {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--serif);
+  font-size: 1.125rem;
+}
+
+/* ---- final CTA ---- */
+
+.final .signature { margin-top: 2rem; color: var(--ink-soft); font-size: 0.9375rem; }
+
+/* ---- footer ---- */
+
+.site-foot {
+  background: var(--ink);
+  color: var(--bg);
+  padding-block: 3.5rem 2rem;
+}
+
+.foot-inner {
+  display: grid;
+  gap: 2.5rem;
+  grid-template-columns: 1fr;
+}
+
+.foot-brand {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  letter-spacing: 0.14em;
+  margin: 0 0 0.5rem;
+}
+
+.site-foot p { color: #ded4c6; }
+
+.foot-h {
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #b9a68f;
+  margin: 0 0 0.9rem;
+}
+
+.foot-links { list-style: none; margin: 0; padding: 0; }
+.foot-links li + li { margin-top: 0.5rem; }
+.foot-links a { color: var(--bg); }
+
+.foot-legal {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #4a423b;
+  font-size: 0.875rem;
+}
+.foot-legal p { color: #b9a68f; margin: 0; max-width: 44rem; }
+.foot-legal a { color: #ded4c6; }
+
+.site-foot :focus-visible { outline-color: #e8b98f; }
+
+@media (min-width: 40rem) {
+  .foot-inner { grid-template-columns: 1.3fr 1fr; gap: 3rem; }
+  .path > li { grid-template-columns: 5rem 1fr; }
+  .path > li::before { left: 1.5rem; }
+  .step-no { font-size: 1.75rem; }
+}
+
+/* ---- 404 ---- */
+
+.err {
+  min-height: 68vh;
+  display: flex;
+  align-items: center;
+  padding-block: clamp(3rem, 10vw, 6rem);
+}
+.err .code {
+  font-family: var(--serif);
+  font-size: 0.9375rem;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  margin: 0 0 1rem;
+}
+.err ul { margin-top: 1.75rem; }

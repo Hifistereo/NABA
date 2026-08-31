@@ -1,0 +1,17 @@
+{
+  "name": "naba-website",
+  "private": true,
+  "type": "module",
+  "description": "Static website for the NABA group coaching programme. Production output in site/ has zero dependencies; everything here is dev-only tooling.",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "audit": "node tools/audit.mjs",
+    "lighthouse": "node tools/lighthouse.mjs",
+    "images": "node tools/make-images.mjs",
+    "sync": "node tools/sync-config.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.56.0",
+    "lighthouse": "13.4.1"
+  }
+}
