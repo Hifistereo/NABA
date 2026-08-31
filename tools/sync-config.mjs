@@ -60,20 +60,30 @@ if (oldBasePath !== basePath) {
   );
 }
 
-// robots.txt is only valid at a host root, so it exists only on a custom domain.
+// robots.txt is only read at a HOST ROOT. That depends on basePath, not on
+// whether a custom domain exists: a custom domain on a project site
+// (example.com/Naba/) would still put the file at a path no crawler fetches.
 const robots = join(siteDir, 'robots.txt');
 const cname = join(siteDir, 'CNAME');
-if (cfg.customDomain) {
+const atHostRoot = basePath === '/';
+
+if (atHostRoot) {
   writeFileSync(robots, `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`);
-  writeFileSync(cname, `${cfg.customDomain}\n`);
-  console.log(`  wrote robots.txt and CNAME for ${cfg.customDomain}`);
+  console.log('  wrote robots.txt (site is at a host root)');
+} else if (existsSync(robots)) {
+  rmSync(robots);
+  console.log('  removed robots.txt (subdirectory site — crawlers never read it there)');
 } else {
-  for (const f of [robots, cname])
-    if (existsSync(f)) {
-      rmSync(f);
-      console.log(`  removed ${f.replace(root + '/', '')}`);
-    }
-  console.log('  robots.txt/CNAME not written: no customDomain set (see README)');
+  console.log(`  robots.txt not written: site is at ${basePath}, not a host root (see README)`);
+}
+
+// CNAME is independent of that: it is what makes a custom domain resolve at all.
+if (cfg.customDomain) {
+  writeFileSync(cname, `${cfg.customDomain}\n`);
+  console.log(`  wrote CNAME for ${cfg.customDomain}`);
+} else if (existsSync(cname)) {
+  rmSync(cname);
+  console.log('  removed CNAME (no customDomain set)');
 }
 
 console.log(

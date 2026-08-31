@@ -3,7 +3,7 @@
 Static marketing site for NABA, a six-session group coaching and self-inquiry
 programme for women. Latvian language, single landing page.
 
-**Production:** <https://hifistereo.github.io/NABA/>
+**Production:** <https://winstonsmith2077.github.io/Naba/>
 
 ---
 
@@ -37,7 +37,7 @@ site.config.json   single source of truth for domain and contact details
 
 ```bash
 npm install          # dev tooling only — nothing here ships
-npm run serve        # http://127.0.0.1:4173/NABA/
+npm run serve        # http://127.0.0.1:4173/Naba/
 npm run audit        # release-gate audit; exits non-zero on any failure
 npm run lighthouse   # performance / a11y / best-practices / SEO
 npm run images       # regenerate icons and the Open Graph image
@@ -49,8 +49,34 @@ anything in `site.config.json`, run `npm run sync`, then `npm run audit`.
 
 ## Deployment
 
-One-time setup: **Settings → Pages → Source = GitHub Actions.** After that every
-push to `main` deploys.
+Two things must both be true, and neither is the default:
+
+1. A **`main` branch exists.** `deploy.yml` triggers on push to `main`.
+2. **Settings → Pages → Source = GitHub Actions.**
+
+### If the published page shows this README instead of the site
+
+That means Pages is set to **"Deploy from a branch"** with the repo root as the
+source. The site lives in `site/`, so there is no `index.html` at the root, and
+Jekyll falls back to rendering `README.md` as the index page. The give-away in
+the Actions tab is a run named *"pages build and deployment"* with the path
+`dynamic/pages/pages-build-deployment` — that is GitHub's built-in Jekyll
+builder, not `deploy.yml`.
+
+Fix: switch Source to **GitHub Actions**, and make sure `main` exists.
+
+### Where the site is served
+
+This is a *project* site, so it is published at
+`https://<account>.github.io/<repo>/` — currently
+`https://winstonsmith2077.github.io/Naba/`. Note that the path is
+**case-sensitive** and the repo is `Naba`, not `NABA`.
+
+One caveat that has already bitten this project: if the account also owns a
+`<account>.github.io` **user-site repo with a `CNAME`**, then every project site
+on that account is served under that custom domain instead
+(`https://custom-domain/<repo>/`), and the `github.io` URLs redirect there. Check
+for a user-site repo before trusting the URL above.
 
 ### Moving to a custom domain
 
@@ -60,27 +86,39 @@ push to `main` deploys.
    { "siteUrl": "https://naba.lv/", "basePath": "/", "customDomain": "naba.lv" }
    ```
 
+   `basePath` is `/` here because a per-repository custom domain serves the site
+   at that domain's root, not under `/<repo>/`.
+
 2. `npm run sync && npm run audit`
 3. Point DNS at GitHub Pages (`A` records to the Pages IPs for an apex domain,
-   or a `CNAME` to `hifistereo.github.io` for a subdomain) and enable
+   or a `CNAME` to `winstonsmith2077.github.io` for a subdomain) and enable
    *Enforce HTTPS* in Settings → Pages.
 
 The sync tool rewrites canonical, Open Graph, JSON-LD, `sitemap.xml`, `llms.txt`
-and the 404 page's asset paths, and writes `CNAME` and `robots.txt`. It reads
-the previous values back out of the site itself, so it is exact and safe to run
-repeatedly.
+and the 404 page's root-absolute asset paths. It writes `CNAME` whenever
+`customDomain` is set, and `robots.txt` only when `basePath` is `/` (see below).
+It reads the previous values back out of the site itself, so it is exact and safe
+to run repeatedly.
 
 ## Two honest limitations of this hosting
 
 **`robots.txt` is intentionally absent.** Crawlers only read `robots.txt` at a
-host root. This is a *project* site served from a subdirectory, so a file at
-`/NABA/robots.txt` would never be fetched — crawlers look at
-`https://hifistereo.github.io/robots.txt`, which belongs to a different
-repository. Shipping a decorative file at a path nothing reads would be worse
-than shipping none. The practical effect is small: no `robots.txt` means
+**host root**. This is a project site served from a subdirectory, so a file at
+`/Naba/robots.txt` would never be fetched — crawlers look at
+`https://winstonsmith2077.github.io/robots.txt`, which is not this repository's
+to serve. Shipping a decorative file at a path nothing reads is worse than
+shipping none. The practical effect is small: no `robots.txt` means
 crawl-everything, which is what this site wants, and `sitemap.xml` can be
-submitted through Search Console. Setting `customDomain` makes the file valid,
-and the sync tool then writes it automatically.
+submitted through Search Console.
+
+This depends on `basePath`, not on having a custom domain — a custom domain on a
+project site (`example.com/Naba/`) would put the file at an unread path just the
+same. So `npm run sync` writes `robots.txt` only when `basePath` is `/`, and the
+audit enforces both directions: required at a host root, forbidden below one.
+
+To make it valid, serve the site at a host root — either by naming the repo
+`winstonsmith2077.github.io`, or by pointing a custom domain at it. Then set
+`basePath` to `/` and run `npm run sync`; the file appears and gate P passes.
 
 **Security headers are partial.** GitHub Pages cannot set response headers, so
 the Content-Security-Policy is delivered via `<meta http-equiv>`. That does

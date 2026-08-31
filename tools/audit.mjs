@@ -455,13 +455,25 @@ for (const loc of locs) {
 if (!locs.includes(meta.index.canonical)) fail('V', 'canonical URL is not listed in sitemap.xml');
 
 // P. robots.txt -----------------------------------------------------------
+// Validity depends on being at a HOST ROOT, not on having a custom domain.
 const hasRobots = files.some((f) => f.rel === 'robots.txt');
-if (cfg.customDomain) {
-  if (!hasRobots) fail('P', 'custom domain configured but robots.txt missing');
+const atHostRoot = cfg.basePath === '/';
+if (atHostRoot) {
+  if (!hasRobots) {
+    fail('P', 'site is at a host root but robots.txt is missing');
+  } else {
+    const txt = readFileSync(join(siteDir, 'robots.txt'), 'utf8');
+    const declared = txt.match(/^\s*Sitemap:\s*(\S+)/im)?.[1];
+    if (!declared) fail('P', 'robots.txt declares no Sitemap');
+    else if (declared !== `${cfg.siteUrl}sitemap.xml`.replace(/([^:])\/\//g, '$1/'))
+      fail('P/V', `robots.txt Sitemap "${declared}" does not match siteUrl`);
+    if (!/^\s*Allow:\s*\/\s*$/im.test(txt) && /^\s*Disallow:\s*\/\s*$/im.test(txt))
+      fail('P', 'robots.txt blocks the whole site');
+  }
 } else if (hasRobots) {
-  fail('P', 'robots.txt shipped under a subdirectory site, where crawlers never read it');
+  fail('P', `robots.txt shipped at ${cfg.basePath}, where crawlers never read it — only a host-root file counts`);
 } else {
-  note('P', 'robots.txt intentionally absent — a project site at /NABA/ cannot serve a valid one (see README)');
+  note('P', `robots.txt intentionally absent — a project site at ${cfg.basePath} cannot serve a valid one (see README)`);
 }
 
 await browser.close();
